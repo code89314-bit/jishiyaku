@@ -34,13 +34,13 @@
   ]
  },
  "formulary": {
-  "version": "a7968caeb32d",
+  "version": "98168c50d577",
   "date": "2026/12/17",
-  "count": 544,
+  "count": 545,
   "counts": {
    "ok": 526,
    "fix": 15,
-   "add": 3,
+   "add": 4,
    "amb": 0,
    "check": 0,
    "none": 0
