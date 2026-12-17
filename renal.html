@@ -101,7 +101,7 @@ table.bands tr.cur td:first-child{color:var(--ink);font-weight:700}
   <button role="tab" id="t-drl" aria-selected="false">ドリル</button>
 </nav>
 <main>
-<div id="boot" class="card"><span class="sub" id="bootMsg">腎機能データを読み込み中…</span></div>
+<div id="boot" class="card"><div id="bootMsg"><span class="sub">腎機能データを読み込み中…</span></div></div>
 
 <section class="tabp" id="p-chk" hidden>
   <div class="card">
@@ -442,16 +442,30 @@ function tab(w){
 }
 $("#t-chk").addEventListener("click",()=>tab("chk")); $("#t-drl").addEventListener("click",()=>tab("drl"));
 
-/* ---- boot ---- */
+/* ---- boot ----
+   The renal table is not published with the site: each phone loads renal.json once from its own files
+   and keeps it in this browser's storage (IndexedDB). A renal.json beside the page (an in-house server) is used first. */
+const okData=d=>d&&Array.isArray(d.rows)&&d.rows.length>50&&d.yj&&typeof d.yj==="object"&&d.meta;
+function importUI(msg){
+  $("#boot").hidden=false;
+  $("#bootMsg").innerHTML=`${msg?`<span class="err">${esc(msg)}</span><br>`:""}腎機能データ（renal.json）をこの端末に読み込んでください。データはこの端末の中にだけ保存され、外には送られません。
+   <div class="row"><label class="btn p">ファイルを選ぶ<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+   <span class="sub">ホーム画面に追加して使う場合は、ホーム画面のアプリから開いて読み込んでください（Safariとは保存場所が別です）。</span>`;
+  $("#imp").addEventListener("change",async e=>{
+    const f=e.target.files[0]; if(!f) return;
+    let d=null; try{d=JSON.parse(await f.text());}catch(err){}
+    if(!okData(d)){importUI("腎機能データのファイルではないようです");return;}
+    await idbSet("renal",d); try{await navigator.storage?.persist?.();}catch(err){}
+    location.reload();
+  });
+}
+$("#src").addEventListener("click",e=>{if(e.target.closest("#reimp")){tab("chk");$("#p-chk").hidden=true;$("#scanbar").hidden=true;importUI("");scrollTo({top:0});}
+  if(e.target.closest("#delimp")&&confirm("この端末の腎機能データを消しますか？")){idbSet("renal",null).then(()=>location.reload());}});
 (async()=>{
-  try{
-    const r=await fetch("renal.json",{cache:"no-cache"});
-    if(!r.ok) throw new Error(r.status);
-    D=await r.json();
-  }catch(e){
-    $("#bootMsg").innerHTML="腎機能データ（renal.json）がありません。このページは院内用サーバーでのみ使えます。";
-    return;
-  }
+  let where="サーバー";
+  try{const r=await fetch("renal.json",{cache:"no-cache"}); if(!r.ok) throw 0; D=await r.json(); if(!okData(D)) throw 0;}
+  catch(e){ D=await idbGet("renal"); where="この端末"; }
+  if(!okData(D)){ importUI(""); return; }
   ROWS=D.rows; YJ=D.yj; ADOPT=new Set(D.adopted);
   for(const [y,ix] of Object.entries(YJ)){const k=y.slice(0,7);YJ7[k]=[...new Set([...(YJ7[k]||[]),...ix])];}
   // search index: each table row, plus each adopted product name
@@ -459,7 +473,7 @@ $("#t-chk").addEventListener("click",()=>tab("chk")); $("#t-drl").addEventListen
     IDX.push({name:(d[8]||[])[0]||d[1],sub:(d[8]||[]).length?d[1]:d[2],k:kana(d[1]+d[2]+(d[8]||[]).join("")),ix:[i],adopt:(d[8]||[]).length>0});
   });
   POOL=[]; ROWS.forEach((d,i)=>{ if((d[8]||[]).length&&onset(d)&&!(d[9]||"").includes("数値なし")) POOL.push({i,key:d[1]+"|"+d[2],name:d[8][0]}); });
-  $("#src").textContent=`出典：${D.meta.src}（データ ${D.meta.ver}）。判定は目安です。最終的には添付文書・一覧の原文で確認してください。`;
+  $("#src").innerHTML=`出典：${esc(D.meta.src)}（データ ${esc(D.meta.ver)}・${where}に保存）。判定は目安です。最終的には添付文書・一覧の原文で確認してください。${where==="この端末"?` <button class="x" id="reimp" type="button">データを差し替える</button><button class="x" id="delimp" type="button">この端末から消す</button>`:""}`;
   $("#boot").hidden=true; tab("chk"); render();
   if(!navigator.mediaDevices?.getUserMedia) $("#scan").textContent="この開き方ではカメラを使えません（https で開いてください）";
   loadMaster().catch(()=>{});
