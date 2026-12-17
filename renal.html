@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="腎機能チェック">
+<meta name="theme-color" content="#0e6a5a">
+<link rel="manifest" href="renal.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<title>腎機能チェック（バーコード）</title>
+<style>
+:root{--bg:#eef2ef;--sf:#fff;--ink:#18221e;--mu:#5a6962;--ln:#d5ddd8;--ac:#0e6a5a;--aci:#fff;--acs:#d9ede7;
+  --ci:#b3261e;--cis:#fbe3e0;--dn:#b1432a;--dns:#f7e1da;--cau:#8a5a00;--caus:#fbefd2;--ok:#2f6b3a;--oks:#e3f1e5;--r:12px;
+  font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#111614;--sf:#1a211e;--ink:#e5ece8;--mu:#98a69f;--ln:#2b3531;--ac:#4dbda4;--aci:#052019;--acs:#163630;
+  --ci:#ff8a80;--cis:#3d1c1a;--dn:#ee8b6d;--dns:#3a211a;--cau:#e2b450;--caus:#372c12;--ok:#8fd19a;--oks:#17301c;color-scheme:dark}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5;-webkit-text-size-adjust:100%;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) calc(env(safe-area-inset-bottom,0) + 90px) env(safe-area-inset-left,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--ac);color:var(--aci);padding:12px 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}
+header a{color:var(--aci);font-size:13px}
+nav.tabs{display:flex;gap:4px;padding:8px 12px 0;max-width:760px;margin:auto}
+nav.tabs button{flex:1;padding:10px;border:1px solid var(--ln);border-bottom:0;background:var(--bg);border-radius:10px 10px 0 0;font:inherit;font-weight:700;color:var(--mu)}
+nav.tabs button[aria-selected=true]{background:var(--sf);color:var(--ink)}
+main{max-width:760px;margin:auto;padding:0 12px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:12px;margin-bottom:10px}
+.tabp>.card:first-child{border-top-left-radius:0;border-top-right-radius:0}
+h2{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+label.f{display:grid;gap:2px;font-size:12px;color:var(--mu)}
+input[type=text],input[type=search],input[inputmode]{font:inherit;font-size:16px;padding:9px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink);width:100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.seg{display:inline-flex;border:1px solid var(--ln);border-radius:8px;overflow:hidden}
+.seg label{padding:8px 14px;font-size:14px;cursor:pointer}
+.seg input{position:absolute;opacity:0}
+.seg label:has(input:checked){background:var(--ac);color:var(--aci)}
+.chk{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mu)}
+.chk input{width:18px;height:18px}
+.ccr{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-top:10px;padding:10px;border-radius:10px;background:var(--acs)}
+.ccr b{font-size:26px}
+.ccr .chips{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.ccr .chips button{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--ln);border-radius:99px;background:var(--sf);color:var(--ink)}
+.ccr .chips button[aria-pressed=true]{background:var(--ac);color:var(--aci);border-color:var(--ac)}
+.sub{font-size:12px;color:var(--mu)}
+.err{color:var(--dn);font-weight:700;font-size:13px}
+.btn{font:inherit;font-weight:700;padding:10px 14px;border-radius:10px;border:1px solid var(--ln);background:var(--sf);color:var(--ink);min-height:44px}
+.btn.p{background:var(--ac);color:var(--aci);border-color:var(--ac)}
+.btn.s{font-size:13px;min-height:36px;padding:6px 10px}
+.scanbar{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0));background:linear-gradient(transparent,var(--bg) 30%);display:flex;gap:8px;justify-content:center;z-index:5}
+.scanbar .btn{flex:1;max-width:380px;font-size:17px;min-height:54px;box-shadow:0 2px 10px #0003}
+.sum{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px;font-size:13px}
+.pill{padding:2px 9px;border-radius:99px;font-weight:700;font-size:12px;white-space:nowrap}
+.v-ci{background:var(--cis);color:var(--ci)}.v-dn{background:var(--dns);color:var(--dn)}.v-cau{background:var(--caus);color:var(--cau)}
+.v-ok{background:var(--oks);color:var(--ok)}.v-na{background:var(--bg);color:var(--mu)}.v-q{background:var(--acs);color:var(--ac)}
+.it{border:1px solid var(--ln);border-left-width:6px;border-radius:10px;margin-bottom:8px;background:var(--sf)}
+.it.ci{border-left-color:var(--ci)}.it.dn{border-left-color:var(--dn)}.it.cau{border-left-color:var(--cau)}.it.ok{border-left-color:var(--ok)}.it.na{border-left-color:var(--ln)}.it.q{border-left-color:var(--ac)}
+.it>summary{list-style:none;padding:9px 10px;display:grid;grid-template-columns:1fr auto;gap:2px 8px;cursor:pointer}
+.it>summary::-webkit-details-marker{display:none}
+.it .nm{font-weight:700}
+.it .gn{font-size:12px;color:var(--mu);grid-column:1}
+.it .vd{grid-row:1/3;grid-column:2;align-self:center;text-align:right}
+.it .rc{grid-column:1/3;font-size:13px}
+.it .bd{padding:0 10px 10px;font-size:13px}
+table.bands{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}
+table.bands td{border-top:1px solid var(--ln);padding:5px 4px;vertical-align:top}
+table.bands td:first-child{white-space:nowrap;color:var(--mu);width:6.5em}
+table.bands tr.cur td{background:var(--caus)}
+table.bands tr.cur td:first-child{color:var(--ink);font-weight:700}
+.x{font:inherit;font-size:12px;border:0;background:none;color:var(--mu);text-decoration:underline;padding:4px}
+.ci-w{color:var(--ci);font-weight:700}
+.res{display:grid;gap:4px;margin-top:6px}
+.res button{text-align:left;font:inherit;padding:8px 10px;border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink)}
+.empty{color:var(--mu);font-size:13px;padding:6px 2px}
+#cam{position:fixed;inset:0;background:#000;z-index:20;display:flex;flex-direction:column}
+#cam video{flex:1;width:100%;object-fit:cover;min-height:0}
+#cam .frame{position:absolute;left:5%;right:5%;top:27.5%;height:45%;border:3px solid #fff8;border-radius:14px;pointer-events:none}
+#cam .top{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0) + 10px) 12px 10px;color:#fff;background:linear-gradient(#000a,transparent);font-size:14px;display:flex;gap:8px;align-items:center}
+#cam .top span{flex:1}
+#cam .last{position:absolute;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom,0) + 80px);border-radius:12px;padding:10px 12px;font-size:15px;background:#fff;color:#18221e;box-shadow:0 4px 18px #0007}
+#cam .last.ci{background:#b3261e;color:#fff}#cam .last.dn{background:#c4512f;color:#fff}#cam .last.cau{background:#f2c14e}#cam .last.ok{background:#dff0e2}#cam .last.na{background:#eee}
+#cam .last b{display:block;font-size:17px}
+#cam .bot{position:absolute;left:0;right:0;bottom:0;padding:10px 12px calc(env(safe-area-inset-bottom,0) + 12px);display:flex;gap:8px}
+#cam .bot .btn{flex:1;background:#fffe;color:#18221e;border:0}
+#cam .cnt{font-weight:700}
+.q{font-size:16px;font-weight:700;margin:4px 0 10px}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;font:inherit;padding:12px;border:1px solid var(--ln);border-radius:10px;background:var(--sf);color:var(--ink);min-height:48px}
+.opts button.right{background:var(--oks);border-color:var(--ok)}
+.opts button.wrong{background:var(--dns);border-color:var(--dn)}
+.exp{margin-top:10px;font-size:13px;background:var(--bg);border-radius:10px;padding:10px}
+.score{font-size:13px;color:var(--mu)}
+.note{font-size:12px;color:var(--mu);margin:8px 2px 0}
+</style>
+</head><body>
+<header><h1>腎機能チェック</h1><a href="./">持参薬鑑別へ</a></header>
+<nav class="tabs" role="tablist">
+  <button role="tab" id="t-chk" aria-selected="true">チェック</button>
+  <button role="tab" id="t-drl" aria-selected="false">ドリル</button>
+</nav>
+<main>
+<div id="boot" class="card"><span class="sub" id="bootMsg">腎機能データを読み込み中…</span></div>
+
+<section class="tabp" id="p-chk" hidden>
+  <div class="card">
+    <h2>腎機能</h2>
+    <form id="cgform" autocomplete="off">
+    <div class="grid">
+      <label class="f">年齢<input id="cg-age" inputmode="decimal"></label>
+      <label class="f">体重 kg<input id="cg-wt" inputmode="decimal"></label>
+      <label class="f">血清Cr mg/dL<input id="cg-cr" inputmode="decimal"></label>
+      <label class="f">身長 cm（任意）<input id="cg-ht" inputmode="decimal"></label>
+    </div>
+    <div class="row">
+      <span class="seg"><label><input type="radio" name="sex" id="cg-m" checked>男性</label><label><input type="radio" name="sex" id="cg-f">女性</label></span>
+      <label class="chk"><input type="checkbox" id="cg-round">Cr 0.6未満は0.6で計算</label>
+    </div>
+    <div class="row">
+      <label class="f" style="flex:1">判定に使うCCr（直接入力も可）<input id="cr-val" inputmode="decimal" placeholder="計算結果が入ります"></label>
+      <label class="chk"><input type="checkbox" id="cr-dial">透析（HD・PD）</label>
+    </div>
+    </form>
+    <div class="ccr" id="ccr" hidden></div>
+    <div class="row"><button class="btn s" id="clr" type="button">次の患者（入力と一覧を消す）</button></div>
+  </div>
+
+  <div class="card">
+    <h2>確認した薬 <span class="sub" id="listCt"></span></h2>
+    <div class="sum" id="sum"></div>
+    <div id="list"><div class="empty">「バーコードを読む」で薬のGS1バーコードを映すと、ここに並びます。腎機能を入れると、該当する薬が上に来て色が付きます。</div></div>
+  </div>
+
+  <div class="card">
+    <h2>名前で探す</h2>
+    <input type="search" id="q" placeholder="例：れぼふろ、クラビット">
+    <div class="res" id="qres"></div>
+  </div>
+  <p class="note" id="src"></p>
+</section>
+
+<section class="tabp" id="p-drl" hidden>
+  <div class="card" id="drl"></div>
+  <p class="note">院内採用薬のうち、一覧に腎機能別の記載がある薬から出題します。間違えた薬は多めに出ます（記録はこの端末だけ）。</p>
+</section>
+</main>
+
+<div class="scanbar" id="scanbar" hidden><button class="btn p" id="scan" type="button">バーコードを読む</button></div>
+
+<div id="cam" hidden>
+  <video id="camVideo" playsinline muted autoplay></video>
+  <div class="frame"></div>
+  <div class="top"><span id="camMsg">PTPシートや箱のバーコードを枠の中に映してください（続けて読めます）</span><span class="cnt" id="camCnt"></span></div>
+  <div class="last" id="camLast" hidden></div>
+  <div class="bot"><button class="btn" id="camTorch" type="button">ライト</button><button class="btn" id="camDone" type="button">完了</button></div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kana=t=>t.normalize("NFKC").toLowerCase().replace(/[\u3041-\u3096]/g,c=>String.fromCharCode(c.charCodeAt(0)+0x60)).replace(/\s/g,"");
+const num=id=>{const v=$(id).value.normalize("NFKC").replace(/,/g,".").trim();return v===""?null:Number(v);};
+const f1=n=>(Math.round(n*10)/10).toFixed(1);
+
+/* ---- data ---- */
+let D=null, ROWS=[], YJ={}, YJ7={}, ADOPT=new Set();
+let GS=null, GSC=null, MI=null;          // GTIN -> master item
+const S={list:[], ccr:null, dial:false, chips:[], pick:0};
+
+/* each cell: [hi, lo, text]; CCr range lo <= CCr < hi. hi 999 = usual-dose column; lo -1 = also covers HD/PD; hi 0 = HD/PD only */
+const RE_CI=/(^|[①-⑳。\s)）]|添\))禁忌/, RE_COND=/[［\[](CCr|eGFR|GFR|Scr)|Calvert|GFR\s*\+\s*25/;
+const br=h=>h.replace(/([^①-⑳\s>])(?=[①-⑳])/g,"$1<br>").replace(/(\S)\s*(?=[［\[](CCr|eGFR|GFR|Scr|≧))/g,"$1<br>").replace(/([^\s>])\s*(?=(HD|PD|CAPD|APD|CHDF):\s)/g,"$1<br>");
+const ciMark=h=>h.replace(/(^|[①-⑳。\s)）]|添\))(禁忌)/g,'$1<span class="ci-w">$2</span>');
+const isSame=t=>t.startsWith("腎機能正常者と同じ");
+/* lowest CCr at which nothing changes: the first band below which the table asks for an adjustment */
+function onset(d){let h=0;for(const [hi,lo,t] of d[6]) if(hi!==999&&hi>0&&!isSame(t)) h=Math.max(h,hi);return h;}
+/* verdict of one table row at the current CCr */
+function judge(d){
+  const cells=d[6], c=S.ccr, dial=S.dial;
+  if(c===null&&!dial) return {g:"q",recs:[]};
+  const cov=cells.filter(x=>dial?x[1]===-1:(Math.max(x[1],0)<=c&&c<x[0]));
+  const adj=cov.filter(x=>x[0]!==999), first=cells.find(x=>x[0]===999);
+  let g="ok", recs=adj.map(x=>x[2]);
+  if(adj.length){
+    if(recs.some(t=>RE_CI.test(t))) g="ci";
+    else if(recs.every(isSame)) g="ok";
+    else g="dn";
+  }else if(first&&(dial?first[1]===-1:(first[1]<80&&c<80&&Math.max(first[1],0)<=c))&&RE_COND.test(first[2])){g="dn";recs=[first[2]];}
+  if((g==="dn")&&d[9]&&d[9].includes("数値なし")) g="cau";
+  return {g,recs};
+}
+const RANK={ci:0,dn:1,cau:2,q:3,ok:4,na:5};
+const VLAB={ci:"禁忌",dn:"減量・調節",cau:"要注意（数値なし）",ok:"この値では通常量",na:"一覧に該当なし",q:"腎機能で調節あり"};
+
+/* ---- GTIN lookup (same master the 持参薬 app keeps) ---- */
+function parseGS1(raw){
+  const s=(raw||"").normalize("NFKC").replace(/\x1d/g,"|");
+  let m=s.match(/\(01\)\s*(\d{14})/); if(m) return m[1];
+  const dg=s.replace(/[^\d|]/g,""); m=dg.match(/^\|?01(\d{14})/); if(m) return m[1];
+  const d=dg.replace(/\|/g,""); if(/^\d{14}$/.test(d)) return d; if(/^\d{13}$/.test(d)) return "0"+d; return null;
+}
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("jishiyaku",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}catch(e){rej(e);}});}
+async function idbGet(k){try{const db=await idb();return await new Promise((res,rej)=>{const r=db.transaction("kv").objectStore("kv").get(k);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}catch(e){return undefined;}}
+async function idbSet(k,v){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error);});}catch(e){}}
+let masterP=null;
+function loadMaster(){
+  if(!masterP) masterP=(async()=>{
+    let meta=null; try{const r=await fetch("master-meta.json",{cache:"no-store"}); if(r.ok) meta=await r.json();}catch(e){}
+    let m=await idbGet("master");
+    if(!m||!m.items||(meta&&m.meta?.server!==meta.version)){
+      if(!meta) { if(!m) throw new Error("医薬品マスターを取得できません"); }
+      else{
+        $("#camMsg").textContent="医薬品マスターを準備中…（初回のみ）";
+        const r=await fetch("master.json?v="+encodeURIComponent(meta.version),{cache:"no-store"});
+        if(!r.ok) throw new Error("master.json "+r.status);
+        const data=await r.json();
+        m={items:data.items,meta:{date:meta.date,files:(meta.files||[]).map(f=>"サーバー:"+f),server:meta.version}};
+        idbSet("master",m);
+      }
+    }
+    MI=m.items; GS=new Map(); GSC=new Map();
+    MI.forEach((it,i)=>(it.g||[]).forEach(g=>{GS.set(g,i);GSC.set(g.slice(1,13),i);}));
+  })().catch(e=>{masterP=null;throw e;});
+  return masterP;
+}
+function byGTIN(g){let i=GS.get(g); if(i==null) i=GSC.get(g.slice(1,13)); return i==null?null:MI[i];}
+
+/* ---- the checked list ---- */
+function rowsFor(yj){
+  if(YJ[yj]) return {ix:YJ[yj],guess:false};
+  const k=yj.slice(0,7); if(YJ7[k]) return {ix:YJ7[k],guess:true};   // same ingredient & route code, product not in the table's map
+  return {ix:[],guess:false};
+}
+function addDrug(name,yj,ix,guess,how){
+  const key=yj||("r"+ix.join("."));
+  const was=S.list.findIndex(x=>x.key===key);
+  if(was>=0){const [x]=S.list.splice(was,1);S.list.unshift(x);render();return x;}
+  const x={key,name,yj,ix,guess,how,t:Date.now()};
+  S.list.unshift(x); render(); return x;
+}
+function verdictOf(x){
+  if(!x.ix.length) return {g:"na",rows:[]};
+  const rows=x.ix.map(i=>({d:ROWS[i],...judge(ROWS[i])})).sort((a,b)=>RANK[a.g]-RANK[b.g]);
+  return {g:rows[0].g,rows};
+}
+function bandLabel(hi,lo){
+  if(hi===0) return "透析";
+  if(hi===999) return "通常量";
+  return (lo<=0?(lo===-1?"〜"+hi+"未満・透析":hi+"未満"):lo+"〜"+hi+"未満");
+}
+function rowHTML(r,showAll){
+  const d=r.d,[cat,gen,prod,dia,kin,jin,cells,notes,adopt]=d;
+  const c=S.ccr, on=onset(d);
+  const tb=cells.map(([hi,lo,t])=>{
+    const cur=S.dial?lo===-1:(c!==null&&hi!==999&&Math.max(lo,0)<=c&&c<hi);
+    return `<tr class="${cur?"cur":""}"><td>${bandLabel(hi,lo)}</td><td>${ciMark(br(esc(t)))}</td></tr>`;
+  }).join("");
+  const tags=[kin?"禁忌の記載あり":"",jin?"腎障害性":"",dia?"透析性 "+dia:"",adopt?.length?"採用："+adopt.join("、"):"",d[9]||""].filter(Boolean).map(esc).join("・");
+  return `<div style="margin-top:6px"><b>${esc(gen)}</b> <span class="sub">${esc(prod)}／${esc(cat)}</span>
+    ${on?`<div class="sub">CCr ${on} 未満から調節</div>`:""}
+    <table class="bands">${tb}</table>${tags?`<div class="sub">${tags}</div>`:""}
+    ${notes.length?`<details><summary class="sub">注記</summary>${notes.map(n=>`<p class="sub">${esc(n)}</p>`).join("")}</details>`:""}</div>`;
+}
+function itemHTML(x,i){
+  const v=verdictOf(x);
+  let rc="";
+  if(v.g==="q"){const on=Math.max(...v.rows.map(r=>onset(r.d)));rc=on?`CCr ${on} 未満で調節あり。腎機能を入れると判定します`:"腎機能を入れると判定します";}
+  else if(v.g==="na") rc=x.yj?"学会の一覧・院内追加のどちらにも載っていません":"";
+  else if(v.g!=="ok") rc=v.rows.filter(r=>r.g===v.g).flatMap(r=>r.recs).slice(0,2).map(t=>ciMark(br(esc(t)))).join("<br>");
+  const gens=[...new Set(v.rows.map(r=>r.d[1]))].join("・");
+  return `<details class="it ${v.g}"><summary><span class="nm">${esc(x.name)}</span>
+    <span class="vd"><span class="pill v-${v.g}">${VLAB[v.g]}</span></span>
+    <span class="gn">${gens===x.name?"":esc(gens)}${x.guess?"（成分コードで推定）":""}</span>
+    ${rc?`<span class="rc">${rc}</span>`:""}</summary>
+    <div class="bd">${v.rows.map(r=>rowHTML(r)).join("")}
+    <button class="x" data-del="${i}" type="button">一覧から外す</button></div></details>`;
+}
+function render(){
+  const L=S.list.map((x,i)=>({x,i,v:verdictOf(x)})).sort((a,b)=>RANK[a.v.g]-RANK[b.v.g]||b.x.t-a.x.t);
+  $("#list").innerHTML=L.length?L.map(o=>itemHTML(o.x,o.i)).join(""):`<div class="empty">「バーコードを読む」で薬のGS1バーコードを映すと、ここに並びます。腎機能を入れると、該当する薬が上に来て色が付きます。</div>`;
+  $("#listCt").textContent=L.length?`${L.length}品目`:"";
+  const ct={}; L.forEach(o=>ct[o.v.g]=(ct[o.v.g]||0)+1);
+  $("#sum").innerHTML=["ci","dn","cau","q","ok","na"].filter(k=>ct[k]).map(k=>`<span class="pill v-${k}">${VLAB[k]} ${ct[k]}</span>`).join("");
+}
+$("#list").addEventListener("click",e=>{const b=e.target.closest("[data-del]");if(!b)return;S.list.splice(+b.dataset.del,1);render();});
+
+/* ---- Cockcroft-Gault ---- */
+let typed=false;
+function cg(){
+  const age=num("#cg-age"),wt=num("#cg-wt"),cr0=num("#cg-cr"),ht=num("#cg-ht"),fem=$("#cg-f").checked,round=$("#cg-round").checked;
+  const box=$("#ccr");
+  if(age===null||wt===null||cr0===null){box.hidden=true;S.chips=[];if(!typed){$("#cr-val").value="";}setCcr();return;}
+  const bad=[];
+  if(!(age>=18&&age<=120))bad.push("年齢は18〜120");
+  if(!(wt>0&&wt<=300))bad.push("体重は0より大きい数");
+  if(!(cr0>0&&cr0<=30))bad.push("血清Crは0より大きい数");
+  if(ht!==null&&!(ht>=100&&ht<=230))bad.push("身長は100〜230（空欄可）");
+  box.hidden=false;
+  if(bad.length){box.innerHTML=`<span class="err">${bad.join("、")}で入れてください</span>`;S.chips=[];setCcr();return;}
+  const cr=round&&cr0<0.6?0.6:cr0,f=fem?0.85:1,cc=w=>(140-age)*w/(72*cr)*f;
+  S.chips=[["実体重",cc(wt)]];
+  if(ht!==null){const ibw=(fem?45.5:50)+0.91*(ht-152.4); if(ibw>0){S.chips.push(["理想体重",cc(ibw)]); if(wt>ibw*1.2)S.chips.push(["補正体重",cc(ibw+0.4*(wt-ibw))]);}}
+  S.pick=0; typed=false; $("#cr-val").value=f1(S.chips[0][1]);
+  drawChips(cr!==cr0);
+  setCcr();
+}
+function drawChips(rounded){
+  $("#ccr").innerHTML=`<b>${f1(S.chips[S.pick][1])}</b><span>mL/min（${S.chips[S.pick][0]}・Cockcroft-Gault）</span>
+   ${S.chips.length>1?`<div class="chips">${S.chips.map(([l,v],i)=>`<button type="button" data-i="${i}" aria-pressed="${i===S.pick}">${l} ${f1(v)}</button>`).join("")}</div>`:""}
+   ${rounded?`<span class="sub">血清Crを0.6として計算</span>`:""}`;
+}
+$("#ccr").addEventListener("click",e=>{const b=e.target.closest("[data-i]");if(!b)return;S.pick=+b.dataset.i;typed=false;$("#cr-val").value=f1(S.chips[S.pick][1]);drawChips(false);setCcr();});
+function setCcr(){
+  const v=num("#cr-val"); S.dial=$("#cr-dial").checked;
+  S.ccr=v!==null&&v>=0&&v<1000?v:null; render();
+}
+["#cg-age","#cg-wt","#cg-cr","#cg-ht"].forEach(s=>$(s).addEventListener("input",cg));
+["#cg-m","#cg-f","#cg-round"].forEach(s=>$(s).addEventListener("change",cg));
+$("#cr-val").addEventListener("input",()=>{typed=$("#cr-val").value.trim()!=="";setCcr();});
+$("#cr-dial").addEventListener("change",setCcr);
+$("#cgform").addEventListener("submit",e=>e.preventDefault());
+$("#clr").addEventListener("click",()=>{["#cg-age","#cg-wt","#cg-cr","#cg-ht","#cr-val"].forEach(s=>$(s).value="");$("#cr-dial").checked=false;typed=false;S.list=[];cg();$("#q").value="";$("#qres").innerHTML="";scrollTo({top:0,behavior:"smooth"});});
+
+/* ---- search by name ---- */
+let IDX=[];
+$("#q").addEventListener("input",()=>{
+  const q=kana($("#q").value); const out=$("#qres");
+  if(q.length<2){out.innerHTML="";return;}
+  const hits=IDX.filter(o=>o.k.includes(q)).sort((a,b)=>(b.adopt-a.adopt)||a.name.localeCompare(b.name,"ja")).slice(0,12);
+  out.innerHTML=hits.length?hits.map((o,i)=>`<button type="button" data-h="${IDX.indexOf(o)}">${esc(o.name)} <span class="sub">${esc(o.sub)}</span></button>`).join(""):`<div class="empty">一覧に見当たりません（一覧に載っていない薬かもしれません）</div>`;
+});
+$("#qres").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;const o=IDX[+b.dataset.h];addDrug(o.name,o.yj||"",o.ix,false,"name");$("#q").value="";$("#qres").innerHTML="";$("#list").scrollIntoView({behavior:"smooth",block:"start"});});
+
+/* ---- silent camera (video frames, no shutter) + zxing-cpp WASM ---- */
+const Cam={stream:null,timer:null,busy:false,seen:new Map(),n:0,torch:false};
+let zx=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});}
+function loadZX(){
+  if(!zx) zx=(async()=>{ if(!window.ZXingWASM) await loadScript("zxing-reader.js");
+    ZXingWASM.prepareZXingModule({overrides:{locateFile:(p,pre)=>p.endsWith(".wasm")?new URL("zxing_reader.wasm",location.href).href:pre+p},fireImmediately:true}); })().catch(e=>{zx=null;throw e;});
+  return zx;
+}
+async function camOpen(){
+  $("#cam").hidden=false; $("#camLast").hidden=true; Cam.n=0; $("#camCnt").textContent="";
+  $("#camMsg").textContent="準備中…";
+  try{ await Promise.all([loadZX(),loadMaster()]); }
+  catch(e){ $("#camMsg").textContent="準備に失敗しました："+(e.message||e)+"。通信できる状態で開き直してください。"; return; }
+  try{
+    Cam.stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:"environment"},width:{ideal:3840},height:{ideal:2160}}});
+  }catch(e){ $("#camMsg").textContent="カメラを使えませんでした。設定でカメラの使用を許可してください（https のアドレスで開く必要があります）。"; return; }
+  const v=$("#camVideo"); v.srcObject=Cam.stream; try{await v.play();}catch(e){}
+  $("#camMsg").textContent="PTPシートや箱のバーコードを枠の中に映してください（続けて読めます）";
+  Cam.timer=setInterval(tick,200);
+}
+function camClose(){
+  clearInterval(Cam.timer); Cam.timer=null;
+  if(Cam.stream) Cam.stream.getTracks().forEach(t=>t.stop());
+  Cam.stream=null; Cam.torch=false; $("#cam").hidden=true;
+}
+async function tick(){
+  const v=$("#camVideo"); if(Cam.busy||!v.videoWidth||!Cam.stream) return;
+  Cam.busy=true;
+  try{
+    const W=v.videoWidth,H=v.videoHeight,cw=Math.round(W*.9),ch=Math.round(H*.45),sc=Math.min(1,1600/cw);
+    const c=tick.c||(tick.c=document.createElement("canvas")); c.width=Math.round(cw*sc); c.height=Math.round(ch*sc);
+    const g=c.getContext("2d",{willReadFrequently:true}); g.drawImage(v,(W-cw)/2,(H-ch)/2,cw,ch,0,0,c.width,c.height);
+    const res=await ZXingWASM.readBarcodes(g.getImageData(0,0,c.width,c.height),{formats:["DataBar","DataBarLimited","DataBarExpanded","EAN-13","Code128","DataMatrix"],tryHarder:true,maxNumberOfSymbols:4});
+    for(const r of res||[]) onCode(r.text);
+  }catch(e){console.error(e);}
+  finally{Cam.busy=false;}
+}
+function onCode(raw){
+  const g=parseGS1(raw); if(!g) return;
+  const now=Date.now(), last=Cam.seen.get(g); Cam.seen.set(g,now);
+  if(last&&now-last<4000) return;                         // same sheet still in view
+  const it=byGTIN(g);
+  const box=$("#camLast"); box.hidden=false;
+  if(!it){ box.className="last na"; box.innerHTML=`<b>マスターにないバーコード</b>GS1 ${esc(g)}。名前で探してください`; vib([40]); return; }
+  const {ix,guess}=rowsFor(it.y||"");
+  const x=addDrug(it.n,it.y||"",ix,guess,"scan"); x.t=now;
+  const v=verdictOf(x); Cam.n++; $("#camCnt").textContent=Cam.n+"件";
+  const msg=v.g==="na"?"一覧に該当なし":v.g==="q"?`腎機能で調節あり（CCr ${Math.max(...v.rows.map(r=>onset(r.d)))} 未満〜）`:VLAB[v.g]+(S.ccr!==null?`（CCr ${f1(S.ccr)}）`:S.dial?"（透析）":"");
+  box.className="last "+v.g; box.innerHTML=`<b>${esc(it.n)}</b>${esc(msg)}`;
+  vib(v.g==="ci"||v.g==="dn"||v.g==="q"?[120,80,120]:[40]);
+  render();
+}
+window.__renalCode=raw=>{onCode(raw);};   // for checking the page without a camera
+const vib=p=>{try{navigator.vibrate?.(p);}catch(e){}};
+$("#scan").addEventListener("click",camOpen);
+$("#camDone").addEventListener("click",camClose);
+$("#camTorch").addEventListener("click",async()=>{const t=Cam.stream?.getVideoTracks()[0];if(!t)return;try{await t.applyConstraints({advanced:[{torch:!Cam.torch}]});Cam.torch=!Cam.torch;}catch(e){$("#camTorch").textContent="ライト非対応";}});
+
+/* ---- drill ---- */
+const DR={q:null,n:0,ok:0,w:{}};
+try{DR.w=JSON.parse(localStorage.getItem("renal.drill.w")||"{}");}catch(e){}
+let POOL=[];
+function band(c){return c>=60?60:c>=45?45:c>=30?30:c>=15?15:0;}
+function makeQ(){
+  const tot=POOL.reduce((s,p)=>s+(1+3*(DR.w[p.key]||0)),0); let r=Math.random()*tot, p=POOL[0];
+  for(const x of POOL){r-=1+3*(DR.w[x.key]||0); if(r<=0){p=x;break;}}
+  const d=ROWS[p.i], name=p.name, on=onset(d);
+  if(Math.random()<.5){
+    const all=[80,70,60,50,45,40,30,20,15,10];
+    const opts=[...new Set([on,...all.filter(v=>v!==on).sort(()=>Math.random()-.5).slice(0,3)])].sort((a,b)=>b-a);
+    return {p,d,txt:`${name} は、CCr いくつ未満から用量の調節（減量・間隔延長・禁忌など）が必要？`,opts:opts.map(v=>({t:`CCr ${v} 未満`,ok:v===on})),
+      exp:`CCr ${on} 未満から調節が必要です。`};
+  }
+  const bands=d[6].filter(x=>x[0]!==999&&x[0]>0&&!isSame(x[2]));
+  const cell=bands[Math.floor(Math.random()*bands.length)];
+  const lo=Math.max(cell[1],cell[0]>10?5:0), c=Math.max(lo, Math.min(cell[0]-1, lo+Math.floor(Math.random()*Math.max(1,cell[0]-lo))));
+  const right=cell[2];
+  const covers=x=>Math.max(x[1],0)<=c&&c<x[0];
+  const others=[...d[6].filter(x=>!covers(x)&&x[2]!==right).map(x=>x[2]),
+    ...POOL.filter(o=>o.i!==p.i).sort(()=>Math.random()-.5).slice(0,6).flatMap(o=>ROWS[o.i][6].filter(x=>x[0]!==999).map(x=>x[2]))];
+  const okT=new Set(d[6].filter(covers).map(x=>x[2]));
+  const wrong=[...new Set(others)].filter(t=>!okT.has(t)).sort(()=>Math.random()-.5).slice(0,3);
+  const opts=[{t:right,ok:true},...wrong.map(t=>({t,ok:false}))].sort(()=>Math.random()-.5);
+  return {p,d,txt:`${name}：CCr ${c} mL/min のときの用量は？`,opts,exp:"",long:true};
+}
+function drawQ(){
+  const q=DR.q=makeQ();
+  $("#drl").innerHTML=`<div class="score">${DR.n?`${DR.n}問中 ${DR.ok}問正解`:"腎機能ドリル"}</div><div class="q">${esc(q.txt)}</div>
+   <div class="opts">${q.opts.map((o,i)=>`<button type="button" data-o="${i}">${q.long?ciMark(br(esc(o.t))):esc(o.t)}</button>`).join("")}</div><div id="exp"></div>`;
+}
+$("#drl").addEventListener("click",e=>{
+  const b=e.target.closest("[data-o]"), nx=e.target.closest("#next");
+  if(nx){drawQ();return;}
+  if(!b||DR.q.done) return;
+  const q=DR.q,o=q.opts[+b.dataset.o]; q.done=true; DR.n++; if(o.ok)DR.ok++;
+  const k=q.p.key; DR.w[k]=Math.max(0,Math.min(5,(DR.w[k]||0)+(o.ok?-1:2))); try{localStorage.setItem("renal.drill.w",JSON.stringify(DR.w));}catch(e){}
+  $("#drl").querySelectorAll("[data-o]").forEach((x,i)=>{if(q.opts[i].ok)x.classList.add("right");else if(x===b)x.classList.add("wrong");});
+  $("#exp").innerHTML=`<div class="exp"><b>${o.ok?"正解":"不正解"}</b> ${esc(q.exp)}${rowHTML({d:q.d})}</div><div class="row"><button class="btn p" id="next" type="button">次の問題</button></div>`;
+});
+
+/* ---- tabs ---- */
+function tab(w){
+  $("#t-chk").setAttribute("aria-selected",w==="chk"); $("#t-drl").setAttribute("aria-selected",w==="drl");
+  $("#p-chk").hidden=w!=="chk"; $("#p-drl").hidden=w!=="drl"; $("#scanbar").hidden=w!=="chk";
+  if(w==="drl"&&!DR.q) drawQ();
+}
+$("#t-chk").addEventListener("click",()=>tab("chk")); $("#t-drl").addEventListener("click",()=>tab("drl"));
+
+/* ---- boot ---- */
+(async()=>{
+  try{
+    const r=await fetch("renal.json",{cache:"no-cache"});
+    if(!r.ok) throw new Error(r.status);
+    D=await r.json();
+  }catch(e){
+    $("#bootMsg").innerHTML="腎機能データ（renal.json）がありません。このページは院内用サーバーでのみ使えます。";
+    return;
+  }
+  ROWS=D.rows; YJ=D.yj; ADOPT=new Set(D.adopted);
+  for(const [y,ix] of Object.entries(YJ)){const k=y.slice(0,7);YJ7[k]=[...new Set([...(YJ7[k]||[]),...ix])];}
+  // search index: each table row, plus each adopted product name
+  ROWS.forEach((d,i)=>{
+    IDX.push({name:(d[8]||[])[0]||d[1],sub:(d[8]||[]).length?d[1]:d[2],k:kana(d[1]+d[2]+(d[8]||[]).join("")),ix:[i],adopt:(d[8]||[]).length>0});
+  });
+  POOL=[]; ROWS.forEach((d,i)=>{ if((d[8]||[]).length&&onset(d)&&!(d[9]||"").includes("数値なし")) POOL.push({i,key:d[1]+"|"+d[2],name:d[8][0]}); });
+  $("#src").textContent=`出典：${D.meta.src}（データ ${D.meta.ver}）。判定は目安です。最終的には添付文書・一覧の原文で確認してください。`;
+  $("#boot").hidden=true; tab("chk"); render();
+  if(!navigator.mediaDevices?.getUserMedia) $("#scan").textContent="この開き方ではカメラを使えません（https で開いてください）";
+  loadMaster().catch(()=>{});
+})();
+}
+</script>
+</body></html>
