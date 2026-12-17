@@ -34,16 +34,16 @@
   ]
  },
  "formulary": {
-  "version": "e43d864c3178",
+  "version": "5541bfd576a2",
   "date": "2026/12/17",
-  "count": 936,
+  "count": 926,
   "counts": {
    "ok": 845,
-   "fix": 40,
+   "fix": 75,
    "add": 4,
    "amb": 0,
-   "check": 44,
-   "none": 3
+   "check": 2,
+   "none": 0
   },
   "files": [
    "採用薬_調剤室インデックス.xls",
