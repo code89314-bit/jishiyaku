@@ -34,19 +34,20 @@
   ]
  },
  "formulary": {
-  "version": "998cbaaf608c",
+  "version": "e43d864c3178",
   "date": "2026/12/17",
-  "count": 545,
+  "count": 936,
   "counts": {
-   "ok": 526,
-   "fix": 15,
+   "ok": 845,
+   "fix": 40,
    "add": 4,
    "amb": 0,
-   "check": 0,
-   "none": 0
+   "check": 44,
+   "none": 3
   },
   "files": [
-   "採用薬_調剤室インデックス.xls"
+   "採用薬_調剤室インデックス.xls",
+   "注射剤インデックス.xls"
   ]
  }
 }

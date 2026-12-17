@@ -506,7 +506,7 @@ def formulary_rows(tables):
         memo_col = next((i for i, c in enumerate(head) if re.search(r'備考|メモ|コメント|注意', c or '')), -1)
         used = {name_col, code_col, memo_col, *spec_cols}
         loc_cols = [i for i in range(width) if i not in used and i > name_col
-                    and ratio(i, lambda v: len(v.strip()) <= 8) > 0.2 and ratio(i, lambda v: len(v.strip()) > 8) < 0.05]
+                    and ratio(i, lambda v: len(v.strip()) <= 8) > 0.2 and ratio(i, lambda v: len(v.strip()) > 14) < 0.05]
         print(f'  棚表: {tname}  名前={name_col} 規格={spec_cols} コード={code_col} 棚番={loc_cols} 備考={memo_col}')
         for r in rows:
             g = lambda i: r[i] if 0 <= i < len(r) else ''
